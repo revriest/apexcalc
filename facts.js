@@ -171,6 +171,18 @@ window.CALCQI_FACTS = {
     'Casting resin cures by exothermic reaction — large, deep pours can overheat.',
     'Myth: "you can add more hardener to speed it up" — that ruins the cure entirely.'
   ],
+  'bmi-calculator.html': [
+    'BMI is weight in kilograms divided by height in metres squared.',
+    'The formula was devised in the 1830s by Adolphe Quetelet; the term \u201cbody mass index\u201d dates from 1972.',
+    'A BMI of 18.5 to 24.9 is classed as normal weight for most adults.',
+    'BMI cannot tell muscle from fat, so athletes often read as overweight.',
+    'Because BMI divides by height squared, the same weight reads very differently at different heights.',
+    'BMI Prime is your BMI divided by 25 \u2014 anything at or below 1.0 sits inside the normal band.',
+    'Your healthy weight range is simply 18.5 and 24.9 multiplied by your height in metres squared.',
+    'BMI is not valid for children or teens, who use age-and-sex percentile charts instead.',
+    'Waist circumference adds what BMI misses, because where fat sits matters for health risk.',
+    'Myth: \u201cBMI tells you how healthy you are\u201d \u2014 it is a population screening tool, not a diagnosis.'
+  ],
   'ingredient-weight-calculator.html': [
     'Cups measure volume while grams measure mass — you need the ingredient\u2019s density to convert between them.',
     'A US customary cup is 236.6 mL; a metric cup is 250 mL and a UK/imperial cup is 284.1 mL.',
