@@ -1,0 +1,4 @@
+# Keep build tooling and store paperwork out of the deployed site.
+# NOTE: .well-known/ must stay deployable — it serves assetlinks.json for the TWA.
+tools/
+play-store/

@@ -1,0 +1,61 @@
+{
+  "packageId": "com.calcqi.app",
+  "host": "www.calcqi.com",
+  "name": "CalcQI",
+  "launcherName": "CalcQI",
+  "display": "standalone",
+  "themeColor": "#6366f1",
+  "themeColorDark": "#0b0e14",
+  "navigationColor": "#0b0e14",
+  "navigationColorDark": "#0b0e14",
+  "navigationDividerColor": "#0b0e14",
+  "navigationDividerColorDark": "#0b0e14",
+  "backgroundColor": "#0b0e14",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://www.calcqi.com/icon-maskable-512.png",
+  "maskableIconUrl": "https://www.calcqi.com/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "calcqi"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "webManifestUrl": "https://www.calcqi.com/manifest.webmanifest",
+  "fullScopeUrl": "https://www.calcqi.com/",
+  "minSdkVersion": 21,
+  "orientation": "portrait-primary",
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "shortcuts": [
+    {
+      "name": "BMI Calculator",
+      "shortName": "BMI",
+      "url": "/bmi-calculator.html",
+      "chosenIconUrl": "https://www.calcqi.com/icon-192.png"
+    },
+    {
+      "name": "Unit Converter",
+      "shortName": "Units",
+      "url": "/unit-converter.html",
+      "chosenIconUrl": "https://www.calcqi.com/icon-192.png"
+    },
+    {
+      "name": "Percentage Calculator",
+      "shortName": "Percent",
+      "url": "/percentage-calculator.html",
+      "chosenIconUrl": "https://www.calcqi.com/icon-192.png"
+    }
+  ],
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

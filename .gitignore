@@ -1,0 +1,16 @@
+# Android signing material — never commit
+android.keystore
+*.keystore
+*.jks
+
+# Bubblewrap / Gradle generated project and outputs
+android/
+build/
+*.aab
+*.apk
+
+# Local scratch files
+*.tmp
+_*.ps1
+_*.js
+*.log
