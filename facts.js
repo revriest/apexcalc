@@ -171,6 +171,18 @@ window.CALCQI_FACTS = {
     'Casting resin cures by exothermic reaction — large, deep pours can overheat.',
     'Myth: "you can add more hardener to speed it up" — that ruins the cure entirely.'
   ],
+  'ingredient-weight-calculator.html': [
+    'Cups measure volume while grams measure mass — you need the ingredient\u2019s density to convert between them.',
+    'A US customary cup is 236.6 mL; a metric cup is 250 mL and a UK/imperial cup is 284.1 mL.',
+    'All-purpose flour is roughly 125 g per US cup when spooned and levelled.',
+    'Scooping flour straight from the bag can add 15 g or more per cup versus spooning.',
+    'Granulated sugar is about 200 g per cup; brown sugar (packed) about 220 g.',
+    'Honey is about 340 g per cup — far heavier than flour for the same volume.',
+    'Butter is easy: 1 US cup = 2 sticks = about 227 g.',
+    'Water is the reference: 1 US cup weighs about 237 g because 1 mL of water is ~1 g.',
+    'Switching cup standards scales the grams-per-cup factor with the cup\u2019s volume (constant density).',
+    'Myth: "a cup is a cup" — the standard you use changes the weight by up to ~8%.'
+  ],
   'video-bitrate-file-size-calculator.html': [
     'File size = bitrate × duration / 8 — bitrate is in bits, file size in bytes.',
     'A 1-hour 4K video at 60 Mbps is about 27 GB.',
