@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.calcqi.app",
-      "sha256_cert_fingerprints": ["92:09:92:AC:2C:0B:44:DA:68:64:4B:06:B2:7B:E4:30:1E:86:9B:F5:86:86:59:6C:79:87:C4:6B:E2:28:9F:0B"]
+      "sha256_cert_fingerprints": ["92:09:92:AC:2C:0B:44:DA:68:64:4B:06:B2:7B:E4:30:1E:86:9B:F5:86:86:59:6C:79:87:C4:6B:E2:28:9F:0B", "67:47:8E:2F:F5:71:7D:13:BA:1C:FB:36:0C:4E:20:D2:2B:53:74:79:17:A0:0B:C1:F9:E3:2B:FB:07:66:E0:14"]
     }
   }
 ]
