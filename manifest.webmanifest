@@ -1,0 +1,24 @@
+{
+  "name": "CalcQI — Free Calculators",
+  "short_name": "CalcQI",
+  "description": "34 free client-side calculators for everyday, maker, media, fitness and finance.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#0b0e14",
+  "theme_color": "#6366f1",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["utilities", "productivity", "education"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "BMI Calculator", "short_name": "BMI", "url": "/bmi-calculator.html" },
+    { "name": "Unit Converter", "short_name": "Units", "url": "/unit-converter.html" },
+    { "name": "Percentage Calculator", "short_name": "Percent", "url": "/percentage-calculator.html" }
+  ]
+}

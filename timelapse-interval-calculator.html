@@ -1,15 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z2JPD2K1ER"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-Z2JPD2K1ER');
-  </script>
+  <!-- Vercel Web Analytics: cookieless, no cookies, no consent banner required -->
+  <script defer src="/_vercel/insights/script.js"></script>
   <script>
   (function () {
     try {
@@ -42,7 +35,11 @@
   <meta property="og:url" content="https://www.calcqi.com/timelapse-interval-calculator.html">
   <meta property="og:site_name" content="CalcQI">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236366f1'/><path d='M33.2 1.4L33.2 1.4Q20.2 1.4 12.6-5.9Q5-13.1 5-26.6L5-26.6L5-43.4Q5-56.9 12.6-64.2Q20.2-71.4 33.2-71.4L33.2-71.4Q46.1-71.4 53.2-64.4Q60.2-57.3 60.2-45L60.2-45L60.2-44.4L47.2-44.4L47.2-45.4Q47.2-51.6 43.8-55.6Q40.3-59.6 33.2-59.6L33.2-59.6Q26.2-59.6 22.2-55.3Q18.2-51 18.2-43.6L18.2-43.6L18.2-26.4Q18.2-19.1 22.2-14.8Q26.2-10.4 33.2-10.4L33.2-10.4Q40.3-10.4 43.8-14.5Q47.2-18.5 47.2-24.6L47.2-24.6L47.2-26.4L60.2-26.4L60.2-25Q60.2-12.7 53.2-5.7Q46.1 1.4 33.2 1.4ZM113.3 18L102.8 18Q97.9 18 94.9 15.0Q91.8 11.9 91.8 6.8L91.8 6.8L91.8 0.9Q83-0.5 77.2-5.9L77.2-5.9Q69.4-13.1 69.4-26.6L69.4-26.6L69.4-43.4Q69.4-56.9 77.2-64.2Q85-71.4 98.2-71.4Q111.4-71.4 119.2-64.2Q127-56.9 127-43.4L127-43.4L127-26.6Q127-13.1 119.2-5.9L119.2-5.9Q113.4-0.5 104.6 0.9L104.6 0.9L104.6 4.8Q104.6 7.8 107.4 7.8L107.4 7.8L113.3 7.8L113.3 18ZM98.2-10.4L98.2-10.4Q105.6-10.4 109.7-14.7Q113.8-19 113.8-26.2L113.8-26.2L113.8-43.8Q113.8-51 109.7-55.3Q105.6-59.6 98.2-59.6L98.2-59.6Q90.9-59.6 86.8-55.3Q82.6-51 82.6-43.8L82.6-43.8L82.6-26.2Q82.6-19 86.8-14.7Q90.9-10.4 98.2-10.4Z' fill='white' transform='translate(2.39 69.26) scale(0.7213)'/></svg>">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <script defer src="/site.js"></script>
   <link rel="apple-touch-icon" sizes="512x512" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -491,7 +488,9 @@
       <div class="modal-body">
         <p>CalcQI provides free, client-side calculators. <strong style="color:var(--text-main);">We store zero personal data.</strong></p>
         <p style="margin-top:0.75rem;">All calculations run in your browser. No inputs are transmitted to any server. Optional "Save Run" history uses your browser's local storage only and never leaves your device.</p>
-        <p style="margin-top:0.75rem;">No cookies, no trackers, no analytics, no advertising identifiers.</p>
+        <p style="margin-top:0.75rem;">We use cookieless, aggregate analytics (Vercel Web Analytics) to count visits and see which calculators are useful. It sets no cookies and does not identify you, and there are no advertising cookies or trackers.</p>
+        <p style="margin-top:0.75rem;">Your theme choice and any saved runs are kept in your browser's local storage and never leave your device.</p>
+        <p style="margin-top:0.75rem;"><a href="privacy.html" style="color:var(--accent-indigo);font-weight:600;">Read the full privacy policy &rarr;</a></p>
       </div>
     </div>
   </div>
@@ -504,7 +503,7 @@
         <div class="footer-text">&copy; <span id="footer-year">2026</span> CalcQI. 34-Tool Guided Utility Suite.</div>
         <div class="footer-links">
           <a href="index.html">All Calculators</a>
-          <a href="#" onclick="openPrivacyModal(event)">Privacy Policy</a>
+          <a href="privacy.html">Privacy Policy</a>
         </div>
       </div>
     </div>
@@ -1543,27 +1542,6 @@
     }
   })();
   </script>
-  <script>
-  /* Google Ads conversion prep.
-     Paste your Ads conversion ID into CALCQI_AW below when ready, e.g. 'AW-123456789'.
-     Leave empty ("") to keep Ads events disabled — the GA4 copy events still fire. */
-  window.CALCQI_AW = '';
-  function trackCalcConversion(label) {
-    var id = window.CALCQI_AW;
-    if (!id) return;
-    try {
-      gtag('config', id, { send_page_view: false });
-      gtag('event', 'conversion', { send_to: label ? id + '/' + label : id });
-    } catch (e) {}
-  }
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    var btn = t && t.closest ? t.closest('button.btn-primary, .btn-primary') : null;
-    if (!btn) return;
-    var page = location.pathname.split('/').pop().replace('.html', '');
-    try { gtag('event', 'copy_result', { tool: page }); } catch (e) {}
-    trackCalcConversion();
-  });
-  </script>
+  <!-- GA4 removed: analytics is now cookieless (Vercel Web Analytics) — see privacy.html. -->
 </body>
 </html>
