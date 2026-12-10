@@ -97,27 +97,44 @@ try {
 
   # --------------------------------------------------------------- 4. Build
   Step 4 'Building the app bundle with Bubblewrap'
-  Write-Host '    Bubblewrap will ask for the keystore password (same one as step 3).'
-  Write-Host '    The first build also downloads Gradle dependencies, so expect several'
-  Write-Host '    minutes of scrolling output. It has not hung.'
+  Write-Host '    Build needs the keystore password. Either type it when prompted, or'
+  Write-Host '    set it up front (keeps it out of your shell history if you use $env:):'
+  Write-Host '      $env:BUBBLEWRAP_KEYSTORE_PASSWORD = "..."'
+  Write-Host '      $env:BUBBLEWRAP_KEY_PASSWORD      = "..."'
+  Write-Host '    Reuse the same value for both - the keytool key uses the store password.'
+  Write-Host '    First build downloads Gradle dependencies: expect several minutes.'
   Write-Host ''
 
   # Naming the binary explicitly via -p is required: `npx <pkg>` alone cannot
   # decide which executable in the package to run.
   $bwArgs = @('--yes', '-p', '@bubblewrap/cli', 'bubblewrap')
+  $webManifest = 'https://www.calcqi.com/manifest.webmanifest'
 
   if (-not (Test-Path 'android')) {
-    Write-Host '    No android/ project found - running bubblewrap init...'
-    & $npxExe @npxPrefix @bwArgs init --manifest twa-manifest.json
+    Write-Host '    No android/ project found - running bubblewrap init (INTERACTIVE).'
+    Write-Host '    Answer the prompts; the values to use are listed in' -NoNewline
+    Write-Host ' play-store\PLAY_STORE_CHECKLIST.md'
+    & $npxExe @npxPrefix @bwArgs init "--manifest=$webManifest" --directory android
     if ($LASTEXITCODE -ne 0) { throw "bubblewrap init failed (exit code $LASTEXITCODE). Nothing was built." }
-    if (-not (Test-Path 'android')) { throw 'bubblewrap init reported success but no android/ directory exists.' }
+    if (-not (Test-Path 'android\app\build.gradle')) { throw 'bubblewrap init reported success but the android/ project is incomplete.' }
     Ok 'android/ project created.'
   } else {
     Ok 'android/ project already present, skipping init.'
   }
 
-  & $npxExe @npxPrefix @bwArgs build
-  if ($LASTEXITCODE -ne 0) { throw "bubblewrap build failed (exit code $LASTEXITCODE). Nothing was built." }
+  # twa-manifest.json at the repo root is authoritative; the build reads the
+  # copy that sits next to the Gradle project.
+  Copy-Item 'twa-manifest.json' 'android\twa-manifest.json' -Force
+  Ok 'Synced twa-manifest.json into android/'
+
+  Push-Location 'android'
+  try {
+    & $npxExe @npxPrefix @bwArgs build
+    $buildCode = $LASTEXITCODE
+  } finally {
+    Pop-Location
+  }
+  if ($buildCode -ne 0) { throw "bubblewrap build failed (exit code $buildCode). Nothing was built." }
 
   $aab = Get-ChildItem -Path 'android\app\build\outputs\bundle' -Filter *.aab -Recurse -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1

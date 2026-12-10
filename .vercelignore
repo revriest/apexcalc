@@ -2,3 +2,8 @@
 # NOTE: .well-known/ must stay deployable — it serves assetlinks.json for the TWA.
 tools/
 play-store/
+
+# Android build output / signing material (never part of the website)
+android/
+android.keystore
+twa-manifest.json
