@@ -166,9 +166,29 @@ Then:
 1. **Deploy the asset links file** — commit `.well-known/assetlinks.json` and push.
    Verify `https://www.calcqi.com/.well-known/assetlinks.json` returns JSON
    containing your SHA-256. **Without this the app shows a browser URL bar.**
-2. **Upload** `android/app/build/outputs/bundle/release/*.aab` to Play Console.
-3. Complete listing, Data safety (section 4) and content rating (section 5).
-4. Roll out to **testing** first.
+2. **Upload** `android/app/build/outputs/bundle/release/*.aab` to Play Console
+   (Internal testing track first). Enrolling in **Play App Signing** happens here.
+3. **⚠️ Add the Play signing fingerprint.** Google **re-signs** your bundle, so the
+   certificate Android checks is Google's, not your upload key. Copy it from
+   **Test and release → Setup → App signing key certificate → SHA-256**, then:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\build-twa.ps1 -ExtraFingerprint <PLAY_SHA256>
+   git add .well-known/assetlinks.json && git commit -m "Add Play signing fingerprint" && git push
+   ```
+
+   Both fingerprints then live in `assetlinks.json` (safe — Android accepts a list).
+   Skip this and the installed app will show a URL bar even though your upload
+   key is listed correctly.
+4. Complete listing, Data safety (section 4) and content rating (section 5).
+5. Roll out to **Internal testing**, install from the opt-in link, and confirm
+   there is **no URL bar** before promoting further.
+
+## 6b. Account-wide reality check
+
+A **new personal** developer account must run a **closed test with 12+ testers for
+14 continuous days** before it can apply for production. Organisation accounts are
+exempt. This is the longest lead time in the whole process — start it early.
 
 ---
 

@@ -25,7 +25,12 @@
 
 param(
   [string]$Keystore = 'android.keystore',
-  [string]$Alias    = 'calcqi'
+  [string]$Alias    = 'calcqi',
+  # Play App Signing re-signs your bundle, so the fingerprint Android checks is
+  # Google's, not your upload key. Paste it here (Play Console -> Test and
+  # release -> Setup -> App signing -> SHA-256 certificate fingerprint) and it
+  # will be added alongside the upload-key fingerprint. Multiple allowed.
+  [string[]]$ExtraFingerprint = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -102,7 +107,23 @@ try {
     Write-Host "      `"$keytool`" -list -v -keystore $Keystore -alias $Alias" -ForegroundColor Yellow
   } else {
     $sha = ($m.Groups[1].Value -replace ':', '').ToUpperInvariant()
-    Ok "SHA-256 = $sha"
+    Ok "upload-key SHA-256 = $sha"
+
+    # Google Play re-signs the uploaded bundle with its own key. Android checks
+    # the certificate the app is ACTUALLY signed with, so the Play fingerprint
+    # must be present too or the TWA will show a URL bar.
+    $fps = @($sha)
+    foreach ($extra in $ExtraFingerprint) {
+      $clean = ($extra -replace '[^0-9A-Fa-f]', '').ToUpperInvariant()
+      if ($clean.Length -eq 64 -and $fps -notcontains $clean) { $fps += $clean }
+    }
+    if ($fps.Count -eq 1) {
+      Warn 'Only the upload-key fingerprint is present.'
+      Warn 'If you ship via Play App Signing you must ALSO add the Play certificate,'
+      Warn 'or the installed app will show a browser URL bar. Re-run with:'
+      Write-Host '      tools\build-twa.ps1 -ExtraFingerprint <PLAY_SHA256>' -ForegroundColor Yellow
+    }
+    $fpJson = ($fps | ForEach-Object { '"' + $_ + '"' }) -join ', '
 
     $json = @"
 [
@@ -111,7 +132,7 @@ try {
     "target": {
       "namespace": "android_app",
       "package_name": "com.calcqi.app",
-      "sha256_cert_fingerprints": ["$sha"]
+      "sha256_cert_fingerprints": [$fpJson]
     }
   }
 ]
