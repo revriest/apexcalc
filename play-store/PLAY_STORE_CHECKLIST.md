@@ -9,9 +9,17 @@ for the order of operations.
 
 | File | Spec | Play requirement |
 |---|---|---|
-| `icon-512.png` | 512×512 PNG, **opaque** (no alpha) | App icon — 512×512, 32-bit PNG ✅ |
+| `icon-512.png` | 512×512 PNG, **fully opaque**, full-bleed square | App icon — 512×512, 32-bit PNG ✅ |
 | `feature-graphic.png` | 1024×500 PNG, no transparency | Feature graphic — 1024×500 ✅ |
 | `screenshots/*.png` | 1080×1920 (9:16) | Phone screenshots — 2–8 required ✅ (4 supplied) |
+
+**These three are the only files you upload.** Everything else (`tools/`, `twa-manifest.json`,
+`.well-known/`) is build tooling, not a submission asset.
+
+> **Icon note — don't add rounded corners.** `icon-512.png` is a solid indigo square with no
+> transparency anywhere (verified: zero pixels below alpha 255). Google Play applies its own
+> rounded mask to app icons, so a pre-rounded icon gets masked twice and shows a pale seam.
+> The rounded-corner versions used inside the banners are generated separately for that purpose.
 
 Screenshots were captured from the live site with headless Chrome, so they show
 the app's real UI and real computed results:
