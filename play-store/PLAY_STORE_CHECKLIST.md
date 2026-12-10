@@ -11,10 +11,21 @@ for the order of operations.
 |---|---|---|
 | `icon-512.png` | 512×512 PNG, **opaque** (no alpha) | App icon — 512×512, 32-bit PNG ✅ |
 | `feature-graphic.png` | 1024×500 PNG, no transparency | Feature graphic — 1024×500 ✅ |
+| `screenshots/*.png` | 1080×1920 (9:16) | Phone screenshots — 2–8 required ✅ (4 supplied) |
 
-**Still needed (must be captured from the real app/site):** 2–8 phone
-screenshots. Use 1080×1920 (9:16). Play rejects screenshots containing
-ratings, "install now" wording, or other-device frames.
+Screenshots were captured from the live site with headless Chrome, so they show
+the app's real UI and real computed results:
+
+| File | Page |
+|---|---|
+| `screenshots/1-home.png` | Calculator index |
+| `screenshots/2-bmi.png` | BMI Calculator |
+| `screenshots/3-ingredient.png` | Ingredient Weight Converter |
+| `screenshots/4-tdee.png` | TDEE & Macro Calculator |
+
+Optional: re-capture later for a dark-theme look, or swap in captures that show
+a result being changed. Play rejects screenshots containing star ratings,
+"install now" wording, or other-device frames — none of these have those.
 
 ---
 
