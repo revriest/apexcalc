@@ -57,6 +57,35 @@ try {
   if (-not $keytool) { throw 'keytool not found. It ships with the JDK.' }
   Ok "keytool: $keytool"
 
+  # Bubblewrap composes the apksigner/jarsigner call as ONE string and runs it
+  # through cmd.exe, so a JDK path containing spaces dies with
+  #   'C:\Program' is not recognized as an internal or external command
+  # even though Gradle itself is fine. Point Bubblewrap at a space-free junction.
+  $bwConfigPath = Join-Path $env:USERPROFILE '.bubblewrap\config.json'
+  if (Test-Path $bwConfigPath) {
+    $bwConfig = Get-Content $bwConfigPath -Raw | ConvertFrom-Json
+    if ($bwConfig.androidSdkPath -match '\s') {
+      Warn "Android SDK path contains spaces: $($bwConfig.androidSdkPath)"
+    }
+    if ($bwConfig.jdkPath -match '\s') {
+      $shortJdk = Join-Path $env:USERPROFILE 'jdk17'
+      if (-not (Test-Path (Join-Path $shortJdk 'bin\java.exe'))) {
+        if (-not (Test-Path $shortJdk)) { cmd /c mklink /J "$shortJdk" "$($bwConfig.jdkPath)" | Out-Null }
+      }
+      if (Test-Path (Join-Path $shortJdk 'bin\java.exe')) {
+        $bwConfig.jdkPath = $shortJdk
+        ($bwConfig | ConvertTo-Json -Compress) | Set-Content $bwConfigPath -Encoding ASCII
+        $env:JAVA_HOME = $shortJdk
+        $keytool = Join-Path $shortJdk 'bin\keytool.exe'
+        Warn "Bubblewrap JDK path had spaces; repointed to $shortJdk"
+      } else {
+        Warn 'Could not create a space-free JDK junction - signing will likely fail.'
+      }
+    }
+  } else {
+    Warn "No Bubblewrap config at $bwConfigPath; run bubblewrap once first."
+  }
+
   # ------------------------------------------------------------ 2. Node/npx
   Step 2 'Checking Node.js'
   Ok ("node " + (& node --version))
