@@ -59,8 +59,25 @@ try {
 
   # ------------------------------------------------------------ 2. Node/npx
   Step 2 'Checking Node.js'
-  if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { throw 'npx not found. Install Node.js 18+.' }
   Ok ("node " + (& node --version))
+
+  # PowerShell 5.1's `npx.ps1` shim mangles its own arguments when invoked from
+  # a script: `npx --version` arrives as `npm exec px --version`, which fails
+  # with "could not determine executable to run". Bypass the shim by resolving
+  # npx.cmd directly, or fall back to calling npx's JS entry point via node.
+  $npxExe = $null
+  $npxPrefix = @()
+  foreach ($candidate in @((Join-Path $env:ProgramFiles 'nodejs\npx.cmd'), (Join-Path $env:APPDATA 'npm\npx.cmd'))) {
+    if (Test-Path $candidate) { $npxExe = $candidate; break }
+  }
+  if (-not $npxExe) {
+    $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+    $npxCli = if ($nodeCmd) { Join-Path (Split-Path -Parent $nodeCmd.Source) 'node_modules\npm\bin\npx-cli.js' }
+    if (-not $nodeCmd -or -not (Test-Path $npxCli)) { throw 'No usable npx found. Install Node.js 18+.' }
+    $npxExe = $nodeCmd.Source
+    $npxPrefix = @($npxCli)
+  }
+  Ok "npx: $npxExe"
 
   # ------------------------------------------------------------- 3. Keystore
   Step 3 "Signing keystore ($Keystore)"
@@ -80,22 +97,47 @@ try {
 
   # --------------------------------------------------------------- 4. Build
   Step 4 'Building the app bundle with Bubblewrap'
-  Write-Host '    Bubblewrap will prompt for the keystore password and may ask to'
-  Write-Host '    download the Android SDK the first time. Accept the licences.'
+  Write-Host '    Bubblewrap will ask for the keystore password (same one as step 3).'
+  Write-Host '    The first build also downloads Gradle dependencies, so expect several'
+  Write-Host '    minutes of scrolling output. It has not hung.'
   Write-Host ''
 
-  # `init` scaffolds the native project from twa-manifest.json (first run only)
+  # Naming the binary explicitly via -p is required: `npx <pkg>` alone cannot
+  # decide which executable in the package to run.
+  $bwArgs = @('--yes', '-p', '@bubblewrap/cli', 'bubblewrap')
+
   if (-not (Test-Path 'android')) {
     Write-Host '    No android/ project found - running bubblewrap init...'
-    & npx --yes @bubblewrap/cli init --manifest twa-manifest.json
+    & $npxExe @npxPrefix @bwArgs init --manifest twa-manifest.json
+    if ($LASTEXITCODE -ne 0) { throw "bubblewrap init failed (exit code $LASTEXITCODE). Nothing was built." }
+    if (-not (Test-Path 'android')) { throw 'bubblewrap init reported success but no android/ directory exists.' }
+    Ok 'android/ project created.'
+  } else {
+    Ok 'android/ project already present, skipping init.'
   }
 
-  & npx --yes @bubblewrap/cli build
-  Ok 'Bubblewrap build finished.'
+  & $npxExe @npxPrefix @bwArgs build
+  if ($LASTEXITCODE -ne 0) { throw "bubblewrap build failed (exit code $LASTEXITCODE). Nothing was built." }
+
+  $aab = Get-ChildItem -Path 'android\app\build\outputs\bundle' -Filter *.aab -Recurse -ErrorAction SilentlyContinue |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  if ($aab) {
+    Ok ("App bundle: " + $aab.FullName)
+    Ok ("Size: " + [math]::Round($aab.Length / 1MB, 1) + " MB")
+  } else {
+    throw 'Build reported success but no .aab was found under android\app\build\outputs\bundle.'
+  }
 
   # --------------------------------------------------- 5. Asset Links digest
   Step 5 'Writing .well-known/assetlinks.json from the signing key'
+  Write-Host '    keytool will now ask for your keystore password.' -ForegroundColor Yellow
+  Write-Host '    This is the SAME password you set in step 3 - it may appear to hang while waiting.' -ForegroundColor Yellow
+  # Merging a native command's stderr under ErrorActionPreference=Stop raises a
+  # bogus NativeCommandError in PowerShell 5.1, so relax it just for this call.
+  $prevEap = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
   $listing = & $keytool -list -v -keystore $Keystore -alias $Alias 2>&1 | Out-String
+  $ErrorActionPreference = $prevEap
   $m = [regex]::Match($listing, 'SHA256:\s*([0-9A-Fa-f:]{95})')
   if (-not $m.Success) {
     # fall back: keytool calls it "SHA256:" in newer builds, "SHA-256:" in some
