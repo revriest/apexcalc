@@ -154,12 +154,49 @@ try {
   # twa-manifest.json at the repo root is authoritative; the build reads the
   # copy that sits next to the Gradle project.
   Copy-Item 'twa-manifest.json' 'android\twa-manifest.json' -Force
-  Ok 'Synced twa-manifest.json into android/'
+
+  # Bubblewrap compares the manifest against manifest-checksum.txt and, on a
+  # mismatch, offers to "apply changes" - which bumps versionCode/versionName.
+  # Keep the checksum in step so a rebuild never silently re-versions the app.
+  $sha1 = [System.Security.Cryptography.SHA1]::Create()
+  try {
+    $manifestBytes = [System.IO.File]::ReadAllBytes((Join-Path $root 'android\twa-manifest.json'))
+    $manifestHash = ($sha1.ComputeHash($manifestBytes) | ForEach-Object { $_.ToString('x2') }) -join ''
+  } finally { $sha1.Dispose() }
+  [System.IO.File]::WriteAllText((Join-Path $root 'android\manifest-checksum.txt'), $manifestHash, (New-Object System.Text.UTF8Encoding($false)))
+  Ok 'Synced twa-manifest.json and manifest-checksum.txt into android/'
 
   Push-Location 'android'
+  $gradlew = Join-Path (Get-Location).Path 'gradlew.bat'
   try {
-    & $npxExe @npxPrefix @bwArgs build
-    $buildCode = $LASTEXITCODE
+    # Regeneration deletes and rewrites the whole project, so a half-finished
+    # run can leave android/ without a Gradle project. Rebuild it from the
+    # manifest we just synced (no version bump).
+    if (-not (Test-Path 'app\build.gradle')) {
+      Warn 'android/ project is incomplete - regenerating from twa-manifest.json.'
+      & $npxExe @npxPrefix @bwArgs update --skipVersionUpgrade
+      if ($LASTEXITCODE -ne 0) { throw "bubblewrap update failed (exit code $LASTEXITCODE)." }
+      Ok 'android/ project regenerated.'
+    }
+
+    # A Gradle daemon left over from a previous run keeps build outputs open,
+    # which Windows reports as "EBUSY: resource busy or locked".
+    if (Test-Path $gradlew) {
+      Write-Host '    Stopping any running Gradle daemons...'
+      & $gradlew --stop 2>&1 | Out-Null
+    }
+
+    $attempt = 0
+    do {
+      $attempt++
+      & $npxExe @npxPrefix @bwArgs build
+      $buildCode = $LASTEXITCODE
+      if ($buildCode -ne 0 -and $attempt -lt 2) {
+        Warn 'Build failed. Stopping Gradle and clearing the dex cache, then retrying once.'
+        if (Test-Path $gradlew) { & $gradlew --stop 2>&1 | Out-Null }
+        Remove-Item 'app\build\intermediates\dex' -Recurse -Force -ErrorAction SilentlyContinue
+      }
+    } while ($buildCode -ne 0 -and $attempt -lt 2)
   } finally {
     Pop-Location
   }
