@@ -202,34 +202,39 @@ try {
   }
   if ($buildCode -ne 0) { throw "bubblewrap build failed (exit code $buildCode). Nothing was built." }
 
-  $aab = Get-ChildItem -Path 'android\app\build\outputs\bundle' -Filter *.aab -Recurse -ErrorAction SilentlyContinue |
-    Sort-Object LastWriteTime -Descending | Select-Object -First 1
-  if ($aab) {
-    Ok ("App bundle: " + $aab.FullName)
+  # Bubblewrap writes the SIGNED bundle to the project root. The copy under
+  # app/build/outputs is Gradle's unsigned output - Play rejects it on upload,
+  # so never point the user at that one.
+  $signedAab = Join-Path $root 'android\app-release-bundle.aab'
+  if (Test-Path $signedAab) {
+    $aab = Get-Item $signedAab
+    Ok ("Signed bundle: " + $aab.FullName)
     Ok ("Size: " + [math]::Round($aab.Length / 1MB, 1) + " MB")
   } else {
-    throw 'Build reported success but no .aab was found under android\app\build\outputs\bundle.'
+    $unsigned = Get-ChildItem -Path 'android\app\build\outputs\bundle' -Filter *.aab -Recurse -ErrorAction SilentlyContinue |
+      Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($unsigned) {
+      throw ("Only an UNSIGNED bundle exists (" + $unsigned.FullName + "). Do not upload that - the signing step did not run.")
+    }
+    throw 'Build reported success but no .aab was produced.'
   }
 
   # --------------------------------------------------- 5. Asset Links digest
-  Step 5 'Writing .well-known/assetlinks.json from the signing key'
-  Write-Host '    keytool will now ask for your keystore password.' -ForegroundColor Yellow
-  Write-Host '    This is the SAME password you set in step 3 - it may appear to hang while waiting.' -ForegroundColor Yellow
+  Step 5 'Writing .well-known/assetlinks.json from the signed bundle'
+  # Reading the certificate out of the signed bundle needs no keystore password
+  # (unlike `keytool -list`, which prompts with input hidden and looks like a
+  # hang), and it reports the certificate that was actually applied.
   # Merging a native command's stderr under ErrorActionPreference=Stop raises a
   # bogus NativeCommandError in PowerShell 5.1, so relax it just for this call.
   $prevEap = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
-  $listing = & $keytool -list -v -keystore $Keystore -alias $Alias 2>&1 | Out-String
+  $certOut = & $keytool -printcert -jarfile $aab.FullName 2>&1 | Out-String
   $ErrorActionPreference = $prevEap
-  $m = [regex]::Match($listing, 'SHA256:\s*([0-9A-Fa-f:]{95})')
+  $m = [regex]::Match($certOut, 'SHA-?256:\s*([0-9A-Fa-f:]{95})')
   if (-not $m.Success) {
-    # fall back: keytool calls it "SHA256:" in newer builds, "SHA-256:" in some
-    $m = [regex]::Match($listing, 'SHA-?256:\s*([0-9A-Fa-f:]{95})')
-  }
-  if (-not $m.Success) {
-    Warn 'Could not read the SHA-256 fingerprint automatically.'
+    Warn 'Could not read the SHA-256 fingerprint from the signed bundle.'
     Warn 'Run this and paste the value into .well-known/assetlinks.json manually:'
-    Write-Host "      `"$keytool`" -list -v -keystore $Keystore -alias $Alias" -ForegroundColor Yellow
+    Write-Host ("      `"$keytool`" -printcert -jarfile `"" + $aab.FullName + "`"") -ForegroundColor Yellow
   } else {
     $sha = ($m.Groups[1].Value -replace ':', '').ToUpperInvariant()
     Ok "upload-key SHA-256 = $sha"
